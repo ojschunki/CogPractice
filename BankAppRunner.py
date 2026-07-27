@@ -43,6 +43,9 @@ class Account:
             print("ERR: Insufficient funds.")
             return False
 
+    def __str__(self):
+        return f"Account(id={self.id}, name={self.name}, username={self.username}, balance={self.balance})"
+
 
 accounts = [
     Account(1, "Admin User", "admin", "admin123"),
@@ -75,7 +78,7 @@ def redirect(account: Account) -> bool:
 
 def customer_dashboard(account: Account) -> bool:
     print(f"Welcome, {account.get_name()}! Your current balance is {account.balance}.")
-    print("0. Logout\n1. Deposit\n2. Withdraw")
+    print("0. Logout\n1. Deposit\n2. Withdraw\n3. View Account Details")
     choice = input("Choose an option: ").strip()
 
     match choice:
@@ -88,6 +91,8 @@ def customer_dashboard(account: Account) -> bool:
         case "2":
             amount = float(input("Enter amount to withdraw: "))
             account.withdraw(amount)
+        case "3":
+            print(account)
         case _:
             print("Invalid option. Please try again.")
 
