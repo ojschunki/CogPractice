@@ -37,7 +37,7 @@ class AccountService:
         if name is not None:
             account.name = name
 
-        return account
+        return self.repository.update(account)
 
     def delete_account(self, account_id):
         return self.repository.delete(account_id)
@@ -49,7 +49,7 @@ class AccountService:
         if not isinstance(amount, (int, float)) or amount <= 0:
             raise ValueError("amount must be a positive number")
         account.deposit(amount)
-        return account
+        return self.repository.update(account)
 
     def withdraw(self, account_id, amount):
         account = self.repository.find_by_id(account_id)
@@ -58,7 +58,7 @@ class AccountService:
         if not isinstance(amount, (int, float)) or amount <= 0:
             raise ValueError("amount must be a positive number")
         account.withdraw(amount)
-        return account
+        return self.repository.update(account)
 
     def get_transactions(self, account_id):
         account = self.repository.find_by_id(account_id)
