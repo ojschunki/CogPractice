@@ -1,3 +1,6 @@
+from datetime import datetime
+
+
 class Account:
     def __init__(self, id=None, name=None, username=None, password=None):
         self.id = id
@@ -5,6 +8,7 @@ class Account:
         self.username = username
         self.password = password
         self.balance = 0.0
+        self.transactions = []
 
     def get_id(self):
         return self.id
@@ -32,16 +36,25 @@ class Account:
 
     def deposit(self, amount):
         self.balance += amount
+        self.record_transaction(f"Deposit: +{amount}, Balance: {self.balance}")
         print(f"Deposited {amount}. New balance is {self.balance}")
 
     def withdraw(self, amount):
         if amount <= self.balance:
             self.balance -= amount
+            self.record_transaction(f"Withdraw: -{amount}, Balance: {self.balance}")
             print(f"Withdrew {amount}. New balance is {self.balance}")
             return True
         else:
             print("ERR: Insufficient funds.")
             return False
+
+    def record_transaction(self, description):
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self.transactions.append(f"{timestamp} - {description}")
+
+    def get_transactions(self):
+        return self.transactions
 
     def __str__(self):
         return f"Account(id={self.id}, name={self.name}, username={self.username}, balance={self.balance})"
@@ -78,7 +91,12 @@ def redirect(account: Account) -> bool:
 
 def customer_dashboard(account: Account) -> bool:
     print(f"Welcome, {account.get_name()}! Your current balance is {account.balance}.")
-    print("0. Logout\n1. Deposit\n2. Withdraw\n3. View Account Details")
+    print(  "0. Logout\n" \
+            "1. Deposit\n" \
+            "2. Withdraw\n" \
+            "3. View Account Details\n" \
+            "4. View Transaction History")
+
     choice = input("Choose an option: ").strip()
 
     match choice:
@@ -93,6 +111,12 @@ def customer_dashboard(account: Account) -> bool:
             account.withdraw(amount)
         case "3":
             print(account)
+        case "4":
+            if not account.get_transactions():
+                print("No transactions yet.")
+            else:
+                for transaction in account.get_transactions():
+                    print(transaction)
         case _:
             print("Invalid option. Please try again.")
 
@@ -101,7 +125,9 @@ def customer_dashboard(account: Account) -> bool:
 
 def admin_dashboard(account: Account) -> bool:
     print(f"Welcome, {account.get_name()}, to the admin dashboard.")
-    print("0. Logout\n1. List accounts")
+    print(  "0. Logout\n" \
+            "1. List accounts")
+    
     choice = input("Choose an option: ").strip()
 
     match choice:
@@ -130,6 +156,9 @@ def main():
                 continue
             case "1":
                 account = mylogin()
+                if account is None:
+                    print("Invalid credentials. Please try again.")
+                    continue
             case "2":
                 name = input("Enter your name: ")
                 username = input("Enter your desired username: ")
