@@ -1,5 +1,6 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, g, jsonify, request
 
+from auth import generate_token, require_auth, require_self_or_admin
 from services.account_service import account_service
 
 account_bp = Blueprint("account", __name__)
@@ -13,7 +14,7 @@ def login():
     if account is None:
         return jsonify({"error": "Invalid credentials"}), 401
 
-    return jsonify(account.to_dict())
+    return jsonify({**account.to_dict(), "token": generate_token(account)})
 
 
 @account_bp.route("/accounts", methods=["POST"])
@@ -35,13 +36,21 @@ def create_account():
 
 
 @account_bp.route("/accounts", methods=["GET"])
+@require_auth
 def get_all_accounts():
+    if g.username != "admin":
+        return jsonify({"error": "Admin access required"}), 403
+
     accounts = account_service.get_all_accounts()
     return jsonify([a.to_dict() for a in accounts])
 
 
 @account_bp.route("/accounts/<int:account_id>", methods=["GET"])
+@require_auth
 def get_account(account_id):
+    if not require_self_or_admin(account_id):
+        return jsonify({"error": "Forbidden"}), 403
+
     account = account_service.get_account(account_id)
     if account is None:
         return jsonify({"error": "Account not found"}), 404
@@ -49,7 +58,11 @@ def get_account(account_id):
 
 
 @account_bp.route("/accounts/<int:account_id>", methods=["PUT"])
+@require_auth
 def update_account(account_id):
+    if not require_self_or_admin(account_id):
+        return jsonify({"error": "Forbidden"}), 403
+
     data = request.get_json(force=True)
 
     try:
@@ -66,7 +79,11 @@ def update_account(account_id):
 
 
 @account_bp.route("/accounts/<int:account_id>", methods=["DELETE"])
+@require_auth
 def delete_account(account_id):
+    if not require_self_or_admin(account_id):
+        return jsonify({"error": "Forbidden"}), 403
+
     deleted = account_service.delete_account(account_id)
     if not deleted:
         return jsonify({"error": "Account not found"}), 404
@@ -74,7 +91,11 @@ def delete_account(account_id):
 
 
 @account_bp.route("/accounts/<int:account_id>/deposit", methods=["POST"])
+@require_auth
 def deposit(account_id):
+    if not require_self_or_admin(account_id):
+        return jsonify({"error": "Forbidden"}), 403
+
     amount = request.get_json(force=True).get("amount")
 
     try:
@@ -89,7 +110,11 @@ def deposit(account_id):
 
 
 @account_bp.route("/accounts/<int:account_id>/withdraw", methods=["POST"])
+@require_auth
 def withdraw(account_id):
+    if not require_self_or_admin(account_id):
+        return jsonify({"error": "Forbidden"}), 403
+
     amount = request.get_json(force=True).get("amount")
 
     try:
@@ -104,7 +129,11 @@ def withdraw(account_id):
 
 
 @account_bp.route("/accounts/<int:account_id>/transactions", methods=["GET"])
+@require_auth
 def get_transactions(account_id):
+    if not require_self_or_admin(account_id):
+        return jsonify({"error": "Forbidden"}), 403
+
     transactions = account_service.get_transactions(account_id)
     if transactions is None:
         return jsonify({"error": "Account not found"}), 404
