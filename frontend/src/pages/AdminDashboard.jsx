@@ -66,6 +66,12 @@ function AdminDashboard() {
       .catch((err) => setError(err.message));
   }
 
+  function formatCurrency(amount) {
+    return amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  }
+
+  const totalBalance = customers.reduce((sum, c) => sum + c.balance, 0);
+
   return (
     <div className="mx-auto max-w-5xl px-6 py-16">
       <h1 className="text-3xl font-bold text-[#234d35]">Admin Dashboard</h1>
@@ -78,6 +84,21 @@ function AdminDashboard() {
           {error}
         </p>
       )}
+
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <div className="rounded-lg border border-[#d9c6a3] bg-white px-5 py-4">
+          <p className="text-sm text-stone-500">Total Customers</p>
+          <p className="mt-1 text-2xl font-bold text-[#234d35]">
+            {customers.length}
+          </p>
+        </div>
+        <div className="rounded-lg border border-[#d9c6a3] bg-white px-5 py-4">
+          <p className="text-sm text-stone-500">Total Balance</p>
+          <p className="mt-1 text-2xl font-bold text-[#234d35]">
+            {formatCurrency(totalBalance)}
+          </p>
+        </div>
+      </div>
 
       <form
         onSubmit={handleCreate}
@@ -133,13 +154,15 @@ function AdminDashboard() {
             </tr>
           </thead>
           <tbody>
-            {customers.map((customer) => (
+            {customers.map((customer, i) => (
               <tr
                 key={customer.id}
-                className="border-t border-[#d9c6a3] hover:bg-[#faf6ee]"
+                className={`border-t border-[#d9c6a3] hover:bg-[#f0e9d8] ${
+                  i % 2 === 1 ? "bg-[#faf6ee]" : "bg-white"
+                }`}
               >
-                <td className="px-4 py-2">{customer.id}</td>
-                <td className="px-4 py-2">
+                <td className="px-4 py-2 text-stone-500">{customer.id}</td>
+                <td className="px-4 py-2 font-medium text-stone-800">
                   {editingId === customer.id ? (
                     <input
                       className="rounded border border-[#d9c6a3] px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[#234d35]"
@@ -150,8 +173,10 @@ function AdminDashboard() {
                     customer.name
                   )}
                 </td>
-                <td className="px-4 py-2">{customer.username}</td>
-                <td className="px-4 py-2">{customer.balance}</td>
+                <td className="px-4 py-2 text-stone-600">{customer.username}</td>
+                <td className="px-4 py-2 font-medium text-[#234d35]">
+                  {formatCurrency(customer.balance)}
+                </td>
                 <td className="px-4 py-2 space-x-2">
                   {editingId === customer.id ? (
                     <button

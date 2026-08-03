@@ -7,6 +7,26 @@ import {
 } from "../api/accountApi";
 import { useAuth } from "../context/AuthContext";
 
+function formatCurrency(amount) {
+  return amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
+}
+
+function parseTransaction(entry) {
+  const match = entry.match(
+    /^(.*?) - (\w+): ([+-]?[\d.]+), Balance: ([\d.]+)$/
+  );
+  if (!match) {
+    return { date: entry, type: "", amount: 0, balance: 0 };
+  }
+  const [, date, type, amountStr, balanceStr] = match;
+  return {
+    date,
+    type,
+    amount: Number(amountStr),
+    balance: Number(balanceStr),
+  };
+}
+
 function CustomerDashboard() {
   const { auth } = useAuth();
 
@@ -65,7 +85,7 @@ function CustomerDashboard() {
       <div className="mt-6 rounded-lg border border-[#d9c6a3] bg-[#234d35] px-8 py-6 text-white">
         <p className="text-sm text-[#d9c6a3]">Current Balance</p>
         <p className="mt-1 text-4xl font-semibold">
-          ${account ? account.balance.toFixed(2) : "..."}
+          {account ? formatCurrency(account.balance) : "..."}
         </p>
       </div>
 
@@ -102,13 +122,45 @@ function CustomerDashboard() {
       {transactions.length === 0 ? (
         <p className="mt-2 text-stone-600">No transactions yet.</p>
       ) : (
-        <ul className="mt-2 divide-y divide-[#d9c6a3] rounded border border-[#d9c6a3] bg-white">
-          {transactions.map((entry, i) => (
-            <li key={i} className="px-4 py-2 text-sm text-stone-700">
-              {entry}
-            </li>
-          ))}
-        </ul>
+        <table className="mt-2 w-full border-collapse overflow-hidden rounded border border-[#d9c6a3] bg-white text-left">
+          <thead className="bg-[#234d35] text-white">
+            <tr>
+              <th className="px-4 py-2">Date</th>
+              <th className="px-4 py-2">Type</th>
+              <th className="px-4 py-2">Amount</th>
+              <th className="px-4 py-2">Balance After</th>
+            </tr>
+          </thead>
+          <tbody>
+            {transactions
+              .map(parseTransaction)
+              .reverse()
+              .map((txn, i) => (
+                <tr
+                  key={i}
+                  className={`border-t border-[#d9c6a3] ${
+                    i % 2 === 1 ? "bg-[#faf6ee]" : "bg-white"
+                  }`}
+                >
+                  <td className="px-4 py-2 text-sm text-stone-600">{txn.date}</td>
+                  <td className="px-4 py-2 text-sm font-medium text-stone-800">
+                    {txn.type}
+                  </td>
+                  <td
+                    className={`px-4 py-2 text-sm font-medium ${
+                      txn.amount >= 0 ? "text-[#234d35]" : "text-[#8b5e34]"
+                    }`}
+                  >
+                    {txn.amount >= 0 ? "+" : ""}
+                    {formatCurrency(txn.amount)}
+                  </td>
+                  <td className="px-4 py-2 text-sm text-stone-600">
+                    {formatCurrency(txn.balance)}
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
       )}
     </div>
   );
