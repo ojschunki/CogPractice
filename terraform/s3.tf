@@ -6,7 +6,8 @@ locals {
 }
 
 resource "aws_s3_bucket" "frontend" {
-  bucket = "${var.project_name}-frontend-${random_id.suffix.hex}"
+  bucket        = "${var.project_name}-frontend-${random_id.suffix.hex}"
+  force_destroy = true
 }
 
 resource "aws_s3_bucket_website_configuration" "frontend" {
